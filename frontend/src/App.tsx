@@ -7,7 +7,7 @@ import {
   type SupplierId,
 } from './api';
 import hero from './assets/hero.svg';
-import { cities } from './cities';
+import { CityField } from './CityField';
 import { addDays, toIsoDate } from './dates';
 import { SearchOutcome, type SearchState } from './SearchOutcome';
 
@@ -63,24 +63,7 @@ export function App() {
 
       <form onSubmit={handleSubmit}>
         <fieldset disabled={loading}>
-          <label>
-            City
-            <input
-              name="city"
-              list="cities"
-              required
-              maxLength={100}
-              autoComplete="off"
-              placeholder="Delhi, Mumbai or Goa"
-              value={form.city}
-              onChange={(event) => setForm({ ...form, city: event.target.value })}
-            />
-          </label>
-          <datalist id="cities">
-            {cities.map((city) => (
-              <option key={city.name} value={city.name} />
-            ))}
-          </datalist>
+          <CityField value={form.city} onChange={(city) => setForm({ ...form, city })} />
           <label>
             Check-in date
             <input

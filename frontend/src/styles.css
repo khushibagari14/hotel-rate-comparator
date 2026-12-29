@@ -111,8 +111,10 @@ fieldset,
   grid-column: 1 / -1;
 }
 
-label {
+label,
+.field {
   display: grid;
+  align-content: start;
   gap: 0.375rem;
   font-size: 0.9375rem;
   font-weight: 600;
@@ -130,6 +132,55 @@ select {
   font: inherit;
   font-size: 1rem;
   font-weight: 400;
+}
+
+.combobox {
+  position: relative;
+}
+
+.combobox input {
+  padding-right: 3rem;
+}
+
+.combobox button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  width: 3rem;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.combobox button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.combobox ul {
+  position: absolute;
+  z-index: 1;
+  inset: calc(100% + 0.375rem) 0 auto;
+  padding: 0.375rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  list-style: none;
+}
+
+.combobox li {
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.375rem;
+  font-size: 1rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.combobox li[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 summary {
