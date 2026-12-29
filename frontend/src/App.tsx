@@ -6,6 +6,8 @@ import {
   type SupplierBehavior,
   type SupplierId,
 } from './api';
+import hero from './assets/hero.svg';
+import { cities } from './cities';
 import { addDays, toIsoDate } from './dates';
 import { SearchOutcome, type SearchState } from './SearchOutcome';
 
@@ -41,7 +43,7 @@ export function App() {
     setState({ status: 'loading' });
     try {
       const result = await searchHotels(form, controller.signal);
-      setState({ status: 'done', result });
+      setState({ status: 'done', city: form.city.trim(), result });
     } catch (error) {
       if (controller.signal.aborted) {
         setState({ status: 'cancelled' });
@@ -54,12 +56,14 @@ export function App() {
 
   return (
     <main>
-      <h1>Hotel Rate Comparator</h1>
-      <p>Compare two suppliers and get the cheapest rate.</p>
+      <header style={{ backgroundImage: `url("${hero}")` }}>
+        <h1>Hotel Rate Comparator</h1>
+        <p>Two suppliers, one search, the lower price.</p>
+      </header>
 
       <form onSubmit={handleSubmit}>
         <fieldset disabled={loading}>
-          <label className="wide">
+          <label>
             City
             <input
               name="city"
@@ -73,9 +77,9 @@ export function App() {
             />
           </label>
           <datalist id="cities">
-            <option value="Delhi" />
-            <option value="Mumbai" />
-            <option value="Goa" />
+            {cities.map((city) => (
+              <option key={city.name} value={city.name} />
+            ))}
           </datalist>
           <label>
             Check-in date
