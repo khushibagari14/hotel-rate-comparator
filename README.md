@@ -2,7 +2,7 @@
 
 Finds the cheapest hotel rate across two suppliers, using Temporal workflows.
 
-> In progress. The mock suppliers, search workflow and search endpoint are in place. The search page and tests are not built yet.
+> In progress. The app works end to end. The automated tests are not built yet.
 
 ## Requirements
 
@@ -25,6 +25,10 @@ Start everything with `npm run dev`, or run each part in its own terminal:
 | `npm run worker` | Temporal worker | |
 | `npm run backend` | Backend API | http://localhost:3001 |
 | `npm run frontend` | React page | http://localhost:3000 |
+
+Then open http://localhost:3000, enter a city and dates, and press Search. Try Delhi, Mumbai or Goa. **Cancel** stops a search partway through, and **Demo options** makes a supplier slow, empty or failing.
+
+Run these commands from the project's root folder. Running `npm run dev` inside `frontend` starts only the page, so searches would fail.
 
 Check the types with `npm run typecheck`.
 
@@ -55,7 +59,7 @@ Add `behavior` to simulate a problem, for example `/supplierA/hotels?city=Delhi&
 
 To change a supplier's default, set `SUPPLIER_A_BEHAVIOR` or `SUPPLIER_B_BEHAVIOR` before starting the backend.
 
-Prices are sample values per night and do not change with the dates.
+Prices are sample values per night and do not change with the dates. The page shows them in Indian rupees.
 
 ## Search workflow
 
