@@ -2,16 +2,27 @@
 
 Finds the cheapest hotel rate across two suppliers, using Temporal workflows.
 
+- **Frontend:** React and Vite, in `frontend`
+- **Backend, mock suppliers and Temporal worker:** Node.js, Express and the Temporal TypeScript SDK, in `backend`
+- **Tests:** Vitest and the Temporal test server, in `backend/tests`
+
+A search goes from the page to `/api/search-hotels`, which starts a Temporal workflow. The workflow asks both suppliers in parallel and returns the cheapest hotel.
+
 ## Requirements
 
 - Node.js 22.12 or newer
-- [Temporal CLI](https://docs.temporal.io/cli) (Windows: `winget install Temporal.TemporalCLI`)
+- Git
+- [Temporal CLI](https://docs.temporal.io/cli) (Windows: `winget install Temporal.TemporalCLI`, then reopen your terminal and editor)
 
 ## Setup
 
 ```
+git clone https://github.com/khushibagari14/hotel-rate-comparator.git
+cd hotel-rate-comparator
 npm install
 ```
+
+If PowerShell blocks `npm` because running scripts is disabled, use `npm.cmd` instead in every command.
 
 ## Run
 
@@ -24,7 +35,7 @@ Start everything with `npm run dev`, or run each part in its own terminal:
 | `npm run backend` | Backend API | http://localhost:3001 |
 | `npm run frontend` | React page | http://localhost:3000 |
 
-Then open http://localhost:3000, enter a city and dates, and press Search. Try Delhi, Mumbai or Goa. **Cancel** stops a search partway through, and **Demo options** makes a supplier slow, empty or failing.
+Then open http://localhost:3000, choose or type a city, pick your dates, and press Search. Delhi, Mumbai and Goa have hotels. **Cancel** stops a search partway through, and **Demo options** makes a supplier slow, empty or failing.
 
 Run these commands from the project's root folder. Running `npm run dev` inside `frontend` starts only the page, so searches would fail.
 
@@ -55,7 +66,7 @@ Add `behavior` to simulate a problem, for example `/supplierA/hotels?city=Delhi&
 | `empty` | Returns an empty list |
 | `error` | Returns HTTP 500 |
 
-To change a supplier's default, set `SUPPLIER_A_BEHAVIOR` or `SUPPLIER_B_BEHAVIOR` before starting the backend.
+To change a supplier's default, set `SUPPLIER_A_BEHAVIOR` or `SUPPLIER_B_BEHAVIOR` before starting the backend. This affects direct calls only, because the page always sends its own Demo options.
 
 Prices are sample values per night and do not change with the dates. The page shows them in Indian rupees.
 
@@ -82,7 +93,7 @@ The `searchHotels` workflow asks both suppliers in parallel and returns the chea
 | `checkOut` | `YYYY-MM-DD`, after `checkIn` |
 | `behaviors` | Optional, for demos: makes a mock supplier misbehave, such as `{"A": "error"}` |
 
-With `npm run dev` running, try it from another terminal (PowerShell):
+With `npm run dev` running, try it from another terminal (PowerShell), using dates that are not in the past:
 
 ```powershell
 Invoke-RestMethod http://localhost:3001/api/search-hotels -Method Post -ContentType application/json -Body '{"city":"Delhi","checkIn":"2027-01-10","checkOut":"2027-01-12"}'
@@ -142,3 +153,22 @@ The workflow tests are numbered to match these scenarios:
 | 8 | One supplier takes over 5 seconds | It is cancelled, and the other result is used |
 | 9 | Supplier A fails twice before success | A's result |
 | 10 | User cancels mid-way | The workflow and both supplier calls stop |
+
+## Assumptions
+
+The assessment leaves these open, so this is what the app does:
+
+- A search returns the single cheapest hotel, not a list from each supplier.
+- The 5 seconds a supplier gets include its retries.
+- If one supplier fails and the other has no hotels, the answer is "No hotels found", with the failed supplier named.
+- Closing the request, which is what the page's Cancel button does, counts as the user cancelling.
+- Prices are per night and in Indian rupees. The total for the stay is not calculated.
+
+## Known limitations
+
+- Hotels and prices are made up, and only Delhi, Mumbai and Goa have any. The dates are checked but do not affect prices or availability.
+- Hotels are compared on price alone, without matching the same hotel across suppliers.
+- The Temporal dev server keeps its data in memory, so workflow history is lost when it stops.
+- The project is set up for local development. It has no deployment setup, sign-in or rate limiting.
+- The `behavior` and `behaviors` options are for demos, and would need removing before real use.
+- The page has no automated tests. It was checked by hand in a browser.
