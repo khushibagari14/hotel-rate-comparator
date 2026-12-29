@@ -2,8 +2,6 @@
 
 Finds the cheapest hotel rate across two suppliers, using Temporal workflows.
 
-> In progress. The app works end to end. The automated tests are not built yet.
-
 ## Requirements
 
 - Node.js 22.12 or newer
@@ -111,3 +109,36 @@ If there are no hotels, `status` is `no-hotels` and `message` is "No hotels foun
 | 504 | The search took over 15 seconds, usually because no worker is running |
 
 To cancel a search, close the request before it answers. The backend then cancels the workflow.
+
+## Tests
+
+```
+npm test
+```
+
+This runs every test. Temporal does not need to be running, because the tests start their own server. The first run downloads it, so it needs an internet connection.
+
+The files are in `backend/tests`:
+
+| File | What it covers |
+| --- | --- |
+| `select-cheapest.test.ts` | Unit tests for picking the cheapest hotel |
+| `validate-search.test.ts` | Unit tests for checking the city and dates |
+| `search-workflow.test.ts` | Workflow tests for the 10 scenarios below |
+| `suppliers.test.ts` | Every behavior of both mock suppliers |
+| `search-endpoint.test.ts` | The endpoint, workflow and mock suppliers together |
+
+The workflow tests are numbered to match these scenarios:
+
+| # | Scenario | Expected |
+| --- | --- | --- |
+| 1 | Supplier A cheaper | A's result |
+| 2 | Supplier B cheaper | B's result |
+| 3 | Both return the same rate | Supplier A |
+| 4 | Supplier A fails, B succeeds | B's result |
+| 5 | Both fail | Error |
+| 6 | One returns empty | The available result |
+| 7 | Both return empty | "No hotels found" |
+| 8 | One supplier takes over 5 seconds | It is cancelled, and the other result is used |
+| 9 | Supplier A fails twice before success | A's result |
+| 10 | User cancels mid-way | The workflow and both supplier calls stop |
