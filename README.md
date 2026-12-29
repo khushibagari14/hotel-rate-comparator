@@ -2,7 +2,7 @@
 
 Finds the cheapest hotel rate across two suppliers, using Temporal workflows.
 
-> In progress. The mock suppliers and search workflow are in place. The search endpoint, search page and tests are not built yet.
+> In progress. The mock suppliers, search workflow and search endpoint are in place. The search page and tests are not built yet.
 
 ## Requirements
 
@@ -69,9 +69,41 @@ The `searchHotels` workflow asks both suppliers in parallel and returns the chea
 - If no supplier that answered has hotels, the result is "No hotels found". This includes one supplier failing while the other is empty.
 - Cancelling the workflow also cancels both supplier calls.
 
-With `npm run dev` running, start a search from another terminal (PowerShell):
+## Search endpoint
+
+`POST /api/search-hotels` with a JSON body:
+
+| Field | Meaning |
+| --- | --- |
+| `city` | City name, in any letter case |
+| `checkIn` | `YYYY-MM-DD`, today or later on the backend's clock |
+| `checkOut` | `YYYY-MM-DD`, after `checkIn` |
+| `behaviors` | Optional, for demos: makes a mock supplier misbehave, such as `{"A": "error"}` |
+
+With `npm run dev` running, try it from another terminal (PowerShell):
 
 ```powershell
-'{"city":"Delhi","checkIn":"2027-01-10","checkOut":"2027-01-12"}' | Out-File -Encoding ascii input.json
-temporal workflow execute --type searchHotels --task-queue hotel-search --input-file input.json
+Invoke-RestMethod http://localhost:3001/api/search-hotels -Method Post -ContentType application/json -Body '{"city":"Delhi","checkIn":"2027-01-10","checkOut":"2027-01-12"}'
 ```
+
+A search that finds a hotel returns:
+
+```json
+{
+  "status": "found",
+  "hotel": { "hotelId": "A-DEL-1", "name": "Capital Grand", "price": 4200, "supplier": "A" },
+  "unavailableSuppliers": []
+}
+```
+
+If there are no hotels, `status` is `no-hotels` and `message` is "No hotels found". Errors return `{ "error": "..." }`:
+
+| HTTP status | Reason |
+| --- | --- |
+| 400 | The city or dates are missing or invalid |
+| 409 | The workflow was cancelled from outside, such as in the Temporal UI |
+| 502 | Both suppliers failed |
+| 503 | Temporal cannot be reached |
+| 504 | The search took over 15 seconds, usually because no worker is running |
+
+To cancel a search, close the request before it answers. The backend then cancels the workflow.
